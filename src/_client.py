@@ -1,0 +1,48 @@
+import asyncio
+
+from dotenv import load_dotenv
+from dedalus_mcp.client import MCPClient
+
+load_dotenv()
+
+
+async def main() -> None:
+    async with MCPClient("http://localhost:8080/mcp") as client:
+        tools = await client.list_tools()
+        print("Available tools:")
+        for t in tools:
+            print(f"  - {t.name}: {t.description[:80]}...")
+        print()
+
+        print("--- hub_search_models ---")
+        result = await client.call_tool("hub_search_models", {"query": "bert", "limit": 3})
+        print(result)
+        print()
+
+        print("--- model_info ---")
+        result = await client.call_tool("model_info", {"model_id": "bert-base-uncased"})
+        print(result)
+        print()
+
+        print("--- hub_search_datasets ---")
+        result = await client.call_tool("hub_search_datasets", {"query": "imdb", "limit": 3})
+        print(result)
+        print()
+
+        print("--- hub_search_spaces ---")
+        result = await client.call_tool("hub_search_spaces", {"query": "chatbot", "limit": 3})
+        print(result)
+        print()
+
+        print("--- search_papers ---")
+        result = await client.call_tool("search_papers", {"query": "transformer attention", "limit": 3})
+        print(result)
+        print()
+
+        print("--- doc_search ---")
+        result = await client.call_tool("doc_search", {"query": "how to use pipelines", "limit": 3})
+        print(result)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
