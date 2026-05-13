@@ -24,8 +24,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/chenzhaoxuan0/huggingface-mcp"
-Repository = "https://github.com/chenzhaoxuan0/huggingface-mcp"
+Homepage = "https://github.com/dedalus-labs/huggingface-mcp"
+Repository = "https://github.com/dedalus-labs/huggingface-mcp"
 
 [dependency-groups]
 test = [

@@ -42,6 +42,15 @@ async def main() -> None:
         print("--- doc_search ---")
         result = await client.call_tool("doc_search", {"query": "how to use pipelines", "limit": 3})
         print(result)
+        print()
+
+        print("--- space_run ---")
+        result = await client.call_tool("space_run", {
+            "space_id": "gradio/hello_world",
+            "tool_name": "/predict",
+            "arguments": {"data": "Hello from MCP!"},
+        })
+        print(result)
 
 
 if __name__ == "__main__":
