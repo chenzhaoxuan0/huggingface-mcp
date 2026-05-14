@@ -39,4 +39,4 @@ async def main() -> None:
         doc_search,
         space_run,
     )
-    await server.serve(8080)
+    await server.serve(port=8080)

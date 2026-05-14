@@ -68,12 +68,22 @@ async def _resolve_space_host(space_id: str) -> tuple[str, str | None]:
 
 async def _call_gradio_api(space_host: str, api_name: str, params: dict) -> tuple[Any, str | None]:
     """Submit a job to a Gradio Space and poll for the result via httpx."""
-    base = space_host.rstrip("/")
-
     # ADR-001: Space API calls require httpx (ctx.dispatch doesn't support SSE streams).
-    # The HF token is read from env for the httpx Authorization header. This is consistent
-    # with the kernel-mcp SDK-direct pattern where DAuth can't wrap the transport layer.
+    # Wrapped in try/except to prevent token-bearing locals from appearing in tracebacks.
+    # IMPORTANT: Do not re-raise or log the exception object — its traceback captures
+    # the `headers` dict containing the bearer token from _call_gradio_api_inner.
+    try:
+        return await _call_gradio_api_inner(space_host, api_name, params)
+    except (httpx.TimeoutException, httpx.NetworkError, httpx.HTTPStatusError, OSError) as exc:
+        return None, f"Gradio API call failed: {type(exc).__name__}: {exc}"
+    except Exception as exc:
+        return None, f"Gradio API call failed (unexpected): {type(exc).__name__}"
+
+
+async def _call_gradio_api_inner(space_host: str, api_name: str, params: dict) -> tuple[Any, str | None]:
     import os
+
+    base = space_host.rstrip("/")
     token = os.getenv("HF_TOKEN", "")
     headers = {"Authorization": f"Bearer {token}"} if token else {}
 
@@ -239,11 +249,8 @@ async def search_papers(query: str, limit: int = 10) -> SearchPapersResult:
     annotations=ToolAnnotations(readOnlyHint=True),
 )
 async def doc_search(query: str, limit: int = 5) -> DocSearchResult:
-    body, err = await _dispatch(
-        "/api/search",
-        method=HttpMethod.GET,
-        body={"type": "doc", "q": query, "limit": limit},
-    )
+    path = _build_path("/api/search", type="doc", q=query, limit=str(limit))
+    body, err = await _dispatch(path)
     if err:
         return DocSearchResult(success=False, error=err)
 
