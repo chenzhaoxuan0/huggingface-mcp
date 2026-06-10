@@ -39,13 +39,18 @@ _SPACE_POLL_INTERVAL = 1.0
 _SPACE_POLL_MAX = 60
 
 
-async def _dispatch(path: str, *, method: HttpMethod = HttpMethod.GET, body: dict | None = None) -> tuple[dict, str | None]:
+async def _dispatch(path: str, *, method: HttpMethod = HttpMethod.GET, body: dict | None = None) -> tuple[Any, str | None]:
     ctx = get_context()
     resp = await ctx.dispatch(
         _CONN_NAME,
         HttpRequest(method=method, path=path, body=body),
     )
-    return resp.body or {}, resp.error
+    if resp.success and resp.response is not None:
+        raw = resp.response.body
+        if resp.response.status >= 400:
+            return {}, f"Hugging Face API error ({resp.response.status}): {raw}"
+        return raw if raw is not None else {}, None
+    return {}, resp.error.message if resp.error else "Hugging Face request failed"
 
 
 def _build_path(base: str, **params: Any) -> str:
