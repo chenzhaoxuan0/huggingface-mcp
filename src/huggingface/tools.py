@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from typing import Any
 from urllib.parse import urlencode
 
@@ -25,7 +26,7 @@ from huggingface.types import (
     SpaceSummary,
 )
 
-_CONN_NAME = "huggingface"
+_CONN_NAME = os.getenv("MCP_SERVER_SLUG", "Zx/huggingface-mcp").replace("/", "-")
 
 hf_conn = Connection(
     name=_CONN_NAME,
